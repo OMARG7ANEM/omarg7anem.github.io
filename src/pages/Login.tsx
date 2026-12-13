@@ -106,12 +106,6 @@ const Login = () => {
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            Don't have an account?{" "}
-            <Link to="/register" className="text-accent hover:underline">
-              Register here
-            </Link>
-          </p>
         </div>
       </div>
     </div>

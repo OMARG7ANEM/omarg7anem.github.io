@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { databases, DB_ID, COLLECTION_PROJECTS } from "@/integrations/appwrite/client";
-import { Query } from "appwrite";
+import { db, COLLECTION_PROJECTS } from "@/integrations/firebase/client";
+import { collection, query, orderBy, getDocs } from "firebase/firestore";
 import { Loader2, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,23 +24,23 @@ const PortfolioSection = () => {
   const { data: projects, isLoading } = useQuery({
     queryKey: ["projects"],
     queryFn: async () => {
-      const response = await databases.listDocuments(
-        DB_ID,
-        COLLECTION_PROJECTS,
-        [Query.orderDesc('$createdAt')]
-      );
-      return response.documents.map((doc) => ({
-        id: doc.$id,
-        title: doc.title,
-        description: doc.description,
-        image_url: doc.image_url,
-        link: doc.link,
-        file_url: doc.file_url,
-        image_position: doc.image_position,
-        price_range: doc.price_range,
-        duration: doc.duration,
-        industry: doc.industry,
-      })) as unknown as Project[];
+      const q = query(collection(db, COLLECTION_PROJECTS), orderBy("createdAt", "desc"));
+      const snapshot = await getDocs(q);
+      return snapshot.docs.map((d) => {
+        const data = d.data();
+        return {
+          id: d.id,
+          title: data.title,
+          description: data.description,
+          image_url: data.image_url ?? null,
+          link: data.link ?? null,
+          file_url: data.file_url ?? null,
+          image_position: data.image_position ?? null,
+          price_range: data.price_range ?? undefined,
+          duration: data.duration ?? undefined,
+          industry: data.industry ?? undefined,
+        };
+      }) as Project[];
     },
   });
 

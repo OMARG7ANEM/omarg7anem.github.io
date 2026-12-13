@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { databases, DB_ID, COLLECTION_CONTACTS } from "@/integrations/appwrite/client";
-import { ID } from "appwrite";
+import { db, COLLECTION_CONTACTS } from "@/integrations/firebase/client";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { toast } from "sonner";
 import { Send, CheckCircle, Loader2 } from "lucide-react";
 import { z } from "zod";
@@ -53,17 +53,13 @@ const ContactForm = () => {
     setIsSubmitting(true);
 
     try {
-      await databases.createDocument(
-        DB_ID,
-        COLLECTION_CONTACTS,
-        ID.unique(),
-        {
-          name: result.data.name,
-          email: result.data.email,
-          message: result.data.message,
-          is_read: false
-        }
-      );
+      await addDoc(collection(db, COLLECTION_CONTACTS), {
+        name: result.data.name,
+        email: result.data.email,
+        message: result.data.message,
+        is_read: false,
+        createdAt: serverTimestamp(),
+      });
 
 
 

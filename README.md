@@ -8,7 +8,7 @@ Live at https://omarg7anem.github.io/
 - React 18 + TypeScript + Vite
 - Tailwind CSS + shadcn/ui
 - React Router (HashRouter, for GitHub Pages)
-- Backend: Appwrite (auth, database, storage) — migrating to Firebase + Cloudinary
+- Backend: Firebase (auth + Firestore) + Cloudinary (image/file uploads)
 
 ## Branches
 
