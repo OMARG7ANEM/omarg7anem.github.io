@@ -78,6 +78,7 @@ const Admin = () => {
   const [isLoadingMessages, setIsLoadingMessages] = useState(true);
   const [isLoadingProjects, setIsLoadingProjects] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   // Form State
   const [projectForm, setProjectForm] = useState({
@@ -220,7 +221,6 @@ const Admin = () => {
   const handleProjectSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsUploading(true);
-    console.log("Starting upload process...");
 
     try {
       const finalImageUrls: string[] = [];
@@ -228,7 +228,6 @@ const Admin = () => {
       // Process each image in order
       for (const img of projectImages) {
         if (img.file) {
-          console.log("Uploading new image...");
           try {
             const url = await uploadFileToAppwrite(img.file);
             finalImageUrls.push(url);
@@ -245,9 +244,7 @@ const Admin = () => {
 
       let fileUrl = projectForm.file_url;
       if (docFile) {
-        console.log("Uploading document...");
         fileUrl = await uploadFileToAppwrite(docFile);
-        console.log("Document uploaded:", fileUrl);
       }
 
       const projectData = {
@@ -261,8 +258,6 @@ const Admin = () => {
         duration: projectForm.duration || null,
         industry: projectForm.industry || null
       };
-
-      console.log("Saving project data:", projectData);
 
       if (editingProject) {
         await databases.updateDocument(DB_ID, COLLECTION_PROJECTS, editingProject.$id, projectData);
@@ -391,7 +386,6 @@ const Admin = () => {
 
   const unreadCount = submissions.filter((s) => !s.is_read).length;
 
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   const toggleSelectAll = () => {
     if (selectedIds.size === submissions.length) {

@@ -17,14 +17,10 @@ const Login = () => {
     e.preventDefault();
     setIsLoading(true);
 
-    // DEBUG: Check values
-    console.log("Attempting login with:", email);
-
     const { error } = await signIn(email, password);
 
     if (error) {
       console.error("Login Error:", error);
-      alert("Login Failed: " + error.message);
       toast.error(error.message);
     } else {
       toast.success("Welcome back!");

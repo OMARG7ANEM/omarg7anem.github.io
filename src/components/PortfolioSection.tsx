@@ -8,7 +8,7 @@ import ProjectDetailsDialog from "@/components/ProjectDetailsDialog";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 
 interface Project {
-  $id: string; // Appwrite uses $id
+  id: string;
   title: string;
   description: string;
   image_url: string | null;
@@ -29,16 +29,7 @@ const PortfolioSection = () => {
         COLLECTION_PROJECTS,
         [Query.orderDesc('$createdAt')]
       );
-      // Map Appwrite documents to our Project interface
-      const data = response.documents.map(doc => ({
-        id: doc.$id, // Map $id to id for compatibility with existing UI if needed, but UI uses .id logic usually. 
-        // Wait, existing UI uses project.id. Let's map it.
-        ...doc
-      }));
-      return data as unknown as Project[]; // The UI expects `id` but we can just use $id in the UI mapping or map it here.
-      // Let's actually adjust the UI below to look for $id or map it cleanly.
-      // Easiest is to map it:
-      return response.documents.map(doc => ({
+      return response.documents.map((doc) => ({
         id: doc.$id,
         title: doc.title,
         description: doc.description,
@@ -48,8 +39,8 @@ const PortfolioSection = () => {
         image_position: doc.image_position,
         price_range: doc.price_range,
         duration: doc.duration,
-        industry: doc.industry
-      })) as any[];
+        industry: doc.industry,
+      })) as unknown as Project[];
     },
   });
 
