@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { db, COLLECTION_PROJECTS } from "@/integrations/firebase/client";
 import { collection, query, orderBy, getDocs } from "firebase/firestore";
-import { Loader2, ExternalLink } from "lucide-react";
+import { Loader2, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import ProjectDetailsDialog from "@/components/ProjectDetailsDialog";
@@ -44,6 +45,9 @@ const PortfolioSection = () => {
     },
   });
 
+  const [showAll, setShowAll] = useState(false);
+  const visibleProjects = showAll ? projects : projects?.slice(0, 6);
+
   return (
     <section id="portfolio" className="py-24 md:py-32 bg-background">
       <div className="container mx-auto px-6">
@@ -79,7 +83,7 @@ const PortfolioSection = () => {
             </div>
           ) : projects && projects.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-              {projects.map((project) => (
+              {visibleProjects?.map((project) => (
                 <ProjectDetailsDialog key={project.id} project={project}>
                   <div
                     className="group bg-card/50 dark:bg-white/5 backdrop-blur-sm rounded-2xl border border-border/50 overflow-hidden shadow-soft hover:shadow-elevated transition-all duration-300 hover:-translate-y-2 hover:border-accent/50 flex flex-col h-full cursor-pointer relative w-full"
@@ -133,11 +137,23 @@ const PortfolioSection = () => {
                 </ProjectDetailsDialog>
               ))}
             </div>
-          ) : (
+          ) : null}
+          {!isLoading && projects && projects.length > 6 && (
+            <div className="text-center mt-12">
+              <Button variant="outline" size="lg" onClick={() => setShowAll((v) => !v)} className="gap-2">
+                {showAll ? (
+                  <>Show Less <ChevronUp className="w-4 h-4" /></>
+                ) : (
+                  <>See More Projects <ChevronDown className="w-4 h-4" /></>
+                )}
+              </Button>
+            </div>
+          )}
+          {!isLoading && (!projects || projects.length === 0) ? (
             <div className="text-center py-12 bg-card rounded-2xl border border-border/50">
               <p className="text-muted-foreground">No projects added yet.</p>
             </div>
-          )}
+          ) : null}
         </div>
       </div>
     </section>
